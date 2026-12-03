@@ -1,0 +1,19 @@
+services:
+  dashboard:
+    build:
+      context: ./dashboard
+      dockerfile: Dockerfile
+    image: retailpulse-dashboard:1.0.0
+    # Airflow writes report files with its shared root group (GID 0).
+    # Keep the dashboard non-root, but join that group so it can read the
+    # read-only report bind mount when files are group-readable.
+    user: "10001:0"
+    ports:
+      - "127.0.0.1:${DASHBOARD_HOST_PORT:-8501}:8501"
+    environment:
+      RETAILPULSE_REPORT_DIR: /app/data/reports
+      STREAMLIT_BROWSER_GATHER_USAGE_STATS: "false"
+      STREAMLIT_SERVER_HEADLESS: "true"
+    volumes:
+      - ./data/reports:/app/data/reports:ro
+    restart: unless-stopped

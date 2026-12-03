@@ -1,0 +1,10 @@
+[project]
+name = "retailpulse-data-platform"
+version = "1.0.0"
+description = "Reproducible retail data engineering portfolio project"
+requires-python = ">=3.10"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "-ra --strict-markers"

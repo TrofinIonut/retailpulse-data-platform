@@ -1,0 +1,42 @@
+# Local secrets
+.env
+.env.*
+!.env.example
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Airflow runtime
+logs/
+airflow-home/
+*.generated
+
+# Generated pipeline data and reports
+data/generated/
+data/reports/
+data/quarantine/
+
+# dbt artifacts
+dbt/target/
+dbt/logs/
+dbt/dbt_packages/
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Local patch artifacts and machine-specific files
+/retailpulse-dashboard-patch/
+/PATCH-INSTRUCTIONS.txt
+/REPORT-PERMISSIONS-FIX.txt
+/retailpulse-docker-compose-fixed.yml
+/scripts/show-credentials.ps1
+/dbt/.user.yml

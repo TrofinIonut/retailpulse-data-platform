@@ -1,0 +1,45 @@
+version: 2
+
+models:
+  - name: fct_orders
+    description: One row per order with item, payment and customer context. Incremental with a three-day reprocessing lookback.
+    columns:
+      - name: order_id
+        data_tests: [not_null, unique]
+      - name: customer_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_customers')
+                field: customer_id
+      - name: net_revenue
+        data_tests: [not_null]
+      - name: payment_status
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['captured', 'pending', 'failed', 'refunded', 'missing']
+  - name: dim_customers
+    columns:
+      - name: customer_id
+        data_tests: [not_null, unique]
+  - name: dim_products
+    columns:
+      - name: product_id
+        data_tests: [not_null, unique]
+  - name: mart_daily_sales
+    description: Daily sales KPIs by business date, customer region and sales channel.
+    columns:
+      - name: order_date
+        data_tests: [not_null]
+      - name: net_revenue
+        data_tests: [not_null]
+  - name: mart_product_performance
+    columns:
+      - name: product_id
+        data_tests: [not_null, unique]
+  - name: mart_customer_lifetime_value
+    columns:
+      - name: customer_id
+        data_tests: [not_null, unique]

@@ -1,0 +1,14 @@
+retailpulse:
+  target: local
+  outputs:
+    local:
+      type: postgres
+      host: "{{ env_var('WAREHOUSE_HOST', 'localhost') }}"
+      port: "{{ env_var('WAREHOUSE_PORT', '5432') | int }}"
+      user: "{{ env_var('WAREHOUSE_USER', 'retailpulse') }}"
+      password: "{{ env_var('WAREHOUSE_PASSWORD') }}"
+      dbname: "{{ env_var('WAREHOUSE_DB', 'retail_analytics') }}"
+      schema: analytics
+      threads: 4
+      connect_timeout: 10
+      keepalives_idle: 0

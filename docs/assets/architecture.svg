@@ -1,0 +1,115 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="960" viewBox="0 0 1600 960" role="img" aria-labelledby="title desc">
+  <title id="title">RetailPulse end-to-end architecture</title>
+  <desc id="desc">Synthetic CSV batches are generated and validated by Python, orchestrated by Airflow, loaded into PostgreSQL, transformed and tested by dbt, then published as JSON and CSV for a read-only Streamlit and Plotly dashboard.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f8fafc"/><stop offset="1" stop-color="#eef3f8"/></linearGradient>
+    <linearGradient id="navy" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#172b4d"/><stop offset="1" stop-color="#233f68"/></linearGradient>
+    <linearGradient id="blue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e8f2ff"/><stop offset="1" stop-color="#d9eaff"/></linearGradient>
+    <linearGradient id="teal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e3f7f4"/><stop offset="1" stop-color="#d4f0e9"/></linearGradient>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="5" stdDeviation="8" flood-color="#1e293b" flood-opacity=".10"/></filter>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#5b718e"/></marker>
+    <marker id="arrowBlue" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#3478c8"/></marker>
+    <style>
+      text{font-family:Inter,Segoe UI,Arial,sans-serif;fill:#172b4d}
+      .h1{font-size:38px;font-weight:750;letter-spacing:-.7px}
+      .sub{font-size:17px;fill:#61738b}
+      .section{font-size:14px;font-weight:750;letter-spacing:1.6px;fill:#6c7f97}
+      .cardtitle{font-size:22px;font-weight:700}
+      .body{font-size:16px;fill:#40536d}
+      .small{font-size:14px;fill:#60728a}
+      .white{fill:#fff}
+      .whitesub{fill:#dce7f5}
+      .node{fill:#fff;stroke:#dbe4ef;stroke-width:1.5;rx:15;filter:url(#shadow)}
+      .softblue{fill:url(#blue);stroke:#b6d2f3;stroke-width:1.5;rx:15}
+      .softteal{fill:url(#teal);stroke:#a8ddd1;stroke-width:1.5;rx:15}
+      .line{fill:none;stroke:#5b718e;stroke-width:3;marker-end:url(#arrow)}
+      .blueline{fill:none;stroke:#3478c8;stroke-width:3;marker-end:url(#arrowBlue)}
+      .num{font-size:14px;font-weight:800;fill:#fff;text-anchor:middle}
+    </style>
+  </defs>
+  <rect width="1600" height="960" fill="url(#bg)"/>
+  <text x="64" y="72" class="h1">RetailPulse | End-to-end data flow</text>
+  <text x="66" y="106" class="sub">A reproducible local batch platform: generate → validate → load → transform → publish → explore</text>
+  <rect x="64" y="142" width="1472" height="752" rx="24" fill="#fff" stroke="#dce5ef" stroke-width="1.5"/>
+  <text x="96" y="184" class="section">SOURCE &amp; ORCHESTRATION</text>
+  <text x="634" y="184" class="section">WAREHOUSE &amp; TRANSFORMATIONS</text>
+  <text x="1260" y="184" class="section">ANALYTICS</text>
+
+  <!-- Source -->
+  <rect x="96" y="218" width="260" height="184" class="node"/>
+  <circle cx="132" cy="260" r="18" fill="#3478c8"/><text x="132" y="265" class="num">1</text>
+  <text x="164" y="267" class="cardtitle">Python generator</text>
+  <text x="120" y="310" class="body">Deterministic synthetic data</text>
+  <text x="120" y="339" class="body">30-day bootstrap, then daily</text>
+  <text x="120" y="368" class="small">CSV files + manifest.json</text>
+
+  <!-- Airflow box -->
+  <rect x="398" y="218" width="194" height="184" rx="18" fill="url(#navy)" filter="url(#shadow)"/>
+  <text x="422" y="263" class="cardtitle white">Apache Airflow 3</text>
+  <text x="422" y="294" class="whitesub" font-size="15">DAG orchestration</text>
+  <text x="422" y="333" class="whitesub" font-size="14">Scheduler · API</text>
+  <text x="422" y="357" class="whitesub" font-size="14">DAG processor</text>
+  <text x="422" y="381" class="whitesub" font-size="14">Triggerer · LocalExecutor</text>
+  <path d="M356 310 H390" class="line"/>
+
+  <!-- Process stages -->
+  <rect x="96" y="454" width="496" height="360" rx="18" fill="#f7f9fc" stroke="#dce5ef" stroke-width="1.5"/>
+  <text x="124" y="494" class="cardtitle">Pipeline tasks</text>
+  <text x="124" y="520" class="small">Ordered task dependencies inside one DAG run</text>
+  <path d="M146 558 V754" stroke="#b6c7d9" stroke-width="3"/>
+  <g>
+    <circle cx="146" cy="566" r="14" fill="#3478c8"/><text x="146" y="571" class="num">2</text>
+    <text x="178" y="572" class="body" font-weight="700">Ensure raw schema</text>
+    <circle cx="146" cy="610" r="14" fill="#3478c8"/><text x="146" y="615" class="num">3</text>
+    <text x="178" y="616" class="body" font-weight="700">Generate + validate batch</text>
+    <circle cx="146" cy="654" r="14" fill="#3478c8"/><text x="146" y="659" class="num">4</text>
+    <text x="178" y="660" class="body" font-weight="700">Load raw tables with COPY</text>
+    <circle cx="146" cy="698" r="14" fill="#3478c8"/><text x="146" y="703" class="num">5</text>
+    <text x="178" y="704" class="body" font-weight="700">dbt build + data tests</text>
+    <circle cx="146" cy="742" r="14" fill="#3478c8"/><text x="146" y="747" class="num">6</text>
+    <text x="178" y="748" class="body" font-weight="700">Publish JSON + CSV report</text>
+  </g>
+  <path d="M495 402 V432 H344 V446" class="line"/>
+
+  <!-- Postgres warehouse -->
+  <rect x="650" y="218" width="540" height="242" class="node"/>
+  <circle cx="688" cy="260" r="18" fill="#2f855a"/><text x="688" y="265" class="num">7</text>
+  <text x="720" y="267" class="cardtitle">PostgreSQL 18</text>
+  <text x="680" y="305" class="small">One local service · two separate databases</text>
+  <rect x="680" y="328" width="215" height="100" class="softblue"/>
+  <text x="702" y="362" font-size="18" font-weight="700">airflow</text>
+  <text x="702" y="390" class="small">Orchestration metadata</text>
+  <rect x="920" y="328" width="240" height="100" class="softteal"/>
+  <text x="942" y="362" font-size="18" font-weight="700">retail_analytics</text>
+  <text x="942" y="390" class="small">raw · staging · marts</text>
+
+  <!-- dbt transformation -->
+  <rect x="650" y="506" width="540" height="140" class="softblue"/>
+  <text x="680" y="550" class="cardtitle">dbt Core + dbt-postgres</text>
+  <text x="680" y="584" class="body">Staging → intermediate → incremental fact + dimensions → marts</text>
+  <text x="680" y="615" class="small">Schema tests · relationship tests · custom SQL assertions</text>
+  <path d="M920 460 V496" class="blueline"/>
+  <path d="M592 654 H620 V384 H642" class="line"/>
+
+  <!-- Report bundle -->
+  <rect x="1250" y="218" width="246" height="184" class="node"/>
+  <circle cx="1288" cy="260" r="18" fill="#c77d24"/><text x="1288" y="265" class="num">8</text>
+  <text x="1320" y="267" class="cardtitle">Report bundle</text>
+  <text x="1278" y="310" class="body">latest.json</text>
+  <text x="1278" y="339" class="body">latest_daily_sales.csv</text>
+  <text x="1278" y="368" class="small">Atomic writes · versioned schema</text>
+
+  <!-- Dashboard -->
+  <rect x="1250" y="506" width="246" height="206" rx="18" fill="url(#navy)" filter="url(#shadow)"/>
+  <text x="1280" y="552" class="cardtitle white">Streamlit + Plotly</text>
+  <text x="1280" y="588" class="whitesub" font-size="15">Analytics dashboard</text>
+  <text x="1280" y="628" class="whitesub" font-size="14">Overview · Sales · Products</text>
+  <text x="1280" y="653" class="whitesub" font-size="14">Customers · Data health</text>
+  <rect x="1280" y="674" width="176" height="24" rx="12" fill="#2f855a"/>
+  <text x="1368" y="691" font-size="12" font-weight="800" fill="#fff" text-anchor="middle">READ-ONLY REPORT MOUNT</text>
+
+  <path d="M1190 576 H1220 V310 H1242" class="blueline"/>
+  <path d="M1373 402 V496" class="blueline"/>
+  <text x="96" y="858" class="small">Local runtime managed by Docker Compose · host services bind to loopback · secrets stay in .env</text>
+  <text x="1496" y="858" text-anchor="end" class="small">RetailPulse</text>
+</svg>

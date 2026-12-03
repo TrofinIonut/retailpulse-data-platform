@@ -1,0 +1,17 @@
+version: 2
+
+sources:
+  - name: raw
+    schema: raw
+    description: Validated source snapshots and transaction batches loaded by the Python ingestion service.
+    tables:
+      - name: customers
+        description: Latest customer attributes, upserted by customer_id.
+      - name: products
+        description: Latest product catalog attributes, upserted by product_id.
+      - name: orders
+        description: Immutable order headers.
+      - name: order_items
+        description: Immutable order line items.
+      - name: payments
+        description: One payment state per order in the synthetic source.
