@@ -1,4 +1,4 @@
-$ErrorActionPreference = 'Stop'
+﻿$ErrorActionPreference = 'Stop'
 $ProjectRoot = Split-Path -Parent $PSScriptRoot
 Set-Location $ProjectRoot
 
@@ -78,7 +78,8 @@ Write-Host 'RetailPulse is running.' -ForegroundColor Green
 Write-Host "Airflow UI: http://localhost:$port"
 Write-Host 'Username: admin'
 Write-Host 'Get the generated password with:' -ForegroundColor Yellow
-Write-Host '  powershell -ExecutionPolicy Bypass -File .\scripts\show-credentials.ps1'
+Write-Host '  docker compose exec airflow-api-server cat /opt/airflow/airflow-home/simple_auth_manager_passwords.json.generated'
 Write-Host ''
 Write-Host 'Next, trigger the demo pipeline with:'
 Write-Host '  powershell -ExecutionPolicy Bypass -File .\scripts\run-pipeline.ps1'
+

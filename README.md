@@ -1,4 +1,4 @@
-# RetailPulse — End-to-End Retail Analytics Data Platform
+﻿# RetailPulse â€” End-to-End Retail Analytics Data Platform
 
 A reproducible, locally runnable batch data platform that generates synthetic retail data, validates source contracts, loads PostgreSQL, orchestrates transformations with Apache Airflow and dbt, and serves business-facing analytics through a Streamlit dashboard.
 
@@ -66,23 +66,23 @@ The warehouse separates source data from business-facing models:
 | `marts` | `fct_orders`, `dim_customers`, `dim_products` | Reusable order fact and conformed dimensions |
 | `marts` | `mart_daily_sales`, `mart_product_performance`, `mart_customer_lifetime_value` | Date/region/channel, product and customer analytics |
 
-Important grains are one row per order in `fct_orders`, one row per date × region × channel in `mart_daily_sales`, one row per product in `mart_product_performance`, and one row per customer in `mart_customer_lifetime_value`.
+Important grains are one row per order in `fct_orders`, one row per date Ã— region Ã— channel in `mart_daily_sales`, one row per product in `mart_product_performance`, and one row per customer in `mart_customer_lifetime_value`.
 
 ## Sample run: analytical snapshot
 
-The following figures are from the project's synthetic 30-day bootstrap dataset covering **4 November–3 December 2026**. They demonstrate the outputs and metric definitions; they are not real retail performance.
+The following figures are from the project's synthetic 30-day bootstrap dataset covering **4 Novemberâ€“3 December 2026**. They demonstrate the outputs and metric definitions; they are not real retail performance.
 
 | KPI | Sample result |
 |---|---:|
-| Net revenue | **€1,495,401.03** |
-| Gross profit | **€604,372.69** |
+| Net revenue | **â‚¬1,495,401.03** |
+| Gross profit | **â‚¬604,372.69** |
 | Gross margin | **40.4%** |
 | Orders | **5,000** |
 | Paid orders | **3,870** (77.4% of orders) |
 | Units sold | **8,884** |
 | Refunded orders | **425** |
 | Cancelled orders | **503** |
-| Date × region × channel aggregate rows | **1,174** |
+| Date Ã— region Ã— channel aggregate rows | **1,174** |
 
 A few observations from the same generated report:
 
@@ -92,14 +92,14 @@ A few observations from the same generated report:
 
 More definitions, calculations and caveats are documented in [Analytical findings](docs/ANALYTICAL_FINDINGS.md). In particular, refunded and cancelled counts are separate status indicators and must not be added together as though they were mutually exclusive.
 
-## Quick start — Windows PowerShell
+## Quick start â€” Windows PowerShell
 
 ### Prerequisites
 
 - Windows 11 with Docker Desktop using the WSL 2 / Linux containers backend (or Docker Engine on Linux/macOS).
 - Docker Compose v2 (`docker compose`).
 - PowerShell 5.1 or PowerShell 7.
-- Approximately 6–8 GB of memory available to Docker and enough disk for the images and volumes.
+- Approximately 6â€“8 GB of memory available to Docker and enough disk for the images and volumes.
 
 ### 1. Start the data platform
 
@@ -114,7 +114,7 @@ On first start, the script creates a local `.env` file containing generated secr
 Retrieve the generated Airflow login password:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\scripts\show-credentials.ps1
+docker compose exec airflow-api-server cat /opt/airflow/airflow-home/simple_auth_manager_passwords.json.generated
 ```
 
 Open [http://localhost:8080](http://localhost:8080) and sign in with username `admin` and the generated password.
@@ -160,7 +160,7 @@ GitHub Actions runs the unit suite, compiles Python source and validates Compose
 |---|---|
 | Start / build Airflow and PostgreSQL | `powershell -ExecutionPolicy Bypass -File .\scripts\start.ps1` |
 | Trigger a DAG run | `powershell -ExecutionPolicy Bypass -File .\scripts\run-pipeline.ps1` |
-| Show Airflow password | `powershell -ExecutionPolicy Bypass -File .\scripts\show-credentials.ps1` |
+| Show Airflow password | `docker compose exec airflow-api-server cat /opt/airflow/airflow-home/simple_auth_manager_passwords.json.generated` |
 | Inspect container status | `powershell -ExecutionPolicy Bypass -File .\scripts\status.ps1` |
 | Follow scheduler logs | `docker compose logs -f airflow-scheduler` |
 | Follow dashboard logs | `docker compose -f docker-compose.yml -f docker-compose.dashboard.yml logs -f dashboard` |
@@ -174,20 +174,20 @@ GitHub Actions runs the unit suite, compiles Python source and validates Compose
 
 ```text
 retailpulse-data-platform/
-├── airflow/dags/                 # Airflow orchestration
-├── dashboard/                    # Streamlit + Plotly application
-├── dbt/
-│   ├── models/                    # Staging, intermediate, facts, dimensions and marts
-│   └── tests/                     # Custom SQL quality assertions
-├── docs/                          # Architecture, data dictionary, SQL and dashboard guides
-│   ├── assets/                    # Architecture diagram and dashboard screenshot
-│   ├── ANALYTICAL_FINDINGS.md
-│   └── ENGINEERING_DECISIONS.md
-├── scripts/                       # PowerShell operations and validation
-├── src/retailpulse/               # Generator, validation, ingestion and reporting code
-├── tests/                         # Python unit tests
-├── docker-compose.yml
-└── docker-compose.dashboard.yml
+â”œâ”€â”€ airflow/dags/                 # Airflow orchestration
+â”œâ”€â”€ dashboard/                    # Streamlit + Plotly application
+â”œâ”€â”€ dbt/
+â”‚   â”œâ”€â”€ models/                    # Staging, intermediate, facts, dimensions and marts
+â”‚   â””â”€â”€ tests/                     # Custom SQL quality assertions
+â”œâ”€â”€ docs/                          # Architecture, data dictionary, SQL and dashboard guides
+â”‚   â”œâ”€â”€ assets/                    # Architecture diagram and dashboard screenshot
+â”‚   â”œâ”€â”€ ANALYTICAL_FINDINGS.md
+â”‚   â””â”€â”€ ENGINEERING_DECISIONS.md
+â”œâ”€â”€ scripts/                       # PowerShell operations and validation
+â”œâ”€â”€ src/retailpulse/               # Generator, validation, ingestion and reporting code
+â”œâ”€â”€ tests/                         # Python unit tests
+â”œâ”€â”€ docker-compose.yml
+â””â”€â”€ docker-compose.dashboard.yml
 ```
 
 ## Metric semantics and limitations
@@ -212,3 +212,4 @@ The local Compose configuration binds service ports to loopback. Keep the enviro
 - [Dashboard guide](docs/DASHBOARD.md)
 - [Data dictionary](docs/DATA_DICTIONARY.md)
 - [SQL and dbt walkthrough](docs/SQL_WALKTHROUGH.md)
+
