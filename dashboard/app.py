@@ -10,7 +10,6 @@ import streamlit as st
 
 from data import ReportValidationError, load_report_bundle
 
-
 st.set_page_config(
     page_title="RetailPulse | Analytics",
     page_icon="📊",
@@ -32,7 +31,7 @@ MUTED = "#93A4B8"
 REPORT_DIR = Path(os.getenv("RETAILPULSE_REPORT_DIR", "../data/reports"))
 
 
-def money(value: float | int | None, compact: bool = False) -> str:
+def money(value: float | None, compact: bool = False) -> str:
     if value is None or pd.isna(value):
         return "—"
     value = float(value)
@@ -44,13 +43,13 @@ def money(value: float | int | None, compact: bool = False) -> str:
     return f"€{value:,.2f}"
 
 
-def integer(value: float | int | None) -> str:
+def integer(value: float | None) -> str:
     if value is None or pd.isna(value):
         return "—"
     return f"{int(value):,}"
 
 
-def percent(value: float | int | None, multiplier: float = 100.0) -> str:
+def percent(value: float | None, multiplier: float = 100.0) -> str:
     if value is None or pd.isna(value):
         return "—"
     return f"{float(value) * multiplier:,.1f}%"
@@ -62,17 +61,10 @@ def polish(fig, height: int = 360):
         height=height,
         paper_bgcolor="rgba(0,0,0,0)",
         plot_bgcolor="rgba(0,0,0,0)",
-        font=dict(family="Inter, Segoe UI, sans-serif", color="#E5ECF5", size=12),
-        margin=dict(l=12, r=12, t=48, b=14),
-        legend=dict(
-            orientation="h",
-            yanchor="bottom",
-            y=1.02,
-            xanchor="right",
-            x=1,
-            bgcolor="rgba(0,0,0,0)",
-        ),
-        hoverlabel=dict(bgcolor="#172235", bordercolor="#33445B", font_color="#F4F7FB"),
+        font={"family": "Inter, Segoe UI, sans-serif", "color": "#E5ECF5", "size": 12},
+        margin={"l": 12, "r": 12, "t": 48, "b": 14},
+        legend={"orientation": "h", "yanchor": "bottom", "y": 1.02, "xanchor": "right", "x": 1, "bgcolor": "rgba(0,0,0,0)"},
+        hoverlabel={"bgcolor": "#172235", "bordercolor": "#33445B", "font_color": "#F4F7FB"},
     )
     fig.update_xaxes(showgrid=False, zeroline=False, linecolor="#314156")
     fig.update_yaxes(showgrid=True, gridcolor="rgba(130,150,175,0.14)", zeroline=False)
@@ -165,9 +157,6 @@ except (FileNotFoundError, ReportValidationError) as exc:
         "Start the RetailPulse Airflow pipeline first. The dashboard reads "
         "`data/reports/latest.json` and `data/reports/latest_daily_sales.csv`."
     )
-    st.stop()
-except Exception as exc:
-    st.error(f"Unexpected error while loading the report: {exc}")
     st.stop()
 
 summary = report["all_time_summary"]
@@ -307,7 +296,7 @@ with tab_overview:
             labels={"order_date": "Order date", "net_revenue": "Net revenue (EUR)"},
         )
         trend_fig.update_traces(
-            line=dict(width=3),
+            line={"width": 3},
             fillcolor="rgba(101,168,255,0.13)",
             hovertemplate="%{x|%d %b %Y}<br>Net revenue: €%{y:,.2f}<extra></extra>",
         )

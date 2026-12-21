@@ -5,12 +5,13 @@ from __future__ import annotations
 import csv
 import hashlib
 import json
+import os
 import random
 import tempfile
+from collections.abc import Iterable
 from datetime import date, datetime, time, timedelta, timezone
-from decimal import Decimal, ROUND_HALF_UP
+from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
-from typing import Iterable
 
 CUSTOMER_FIELDS = [
     "customer_id", "first_name", "last_name", "email", "city", "region",
@@ -33,20 +34,28 @@ PRODUCT_ADJECTIVES = ["Everyday", "Compact", "Premium", "Essential", "Smart", "C
 PRODUCT_NOUNS = ["Bottle", "Lamp", "Backpack", "Headphones", "Towel", "Notebook", "Speaker", "Mug", "Mat", "Charger"]
 
 
-def _money(value: Decimal | float | int) -> str:
+def _money(value: Decimal | float) -> str:
     return str(Decimal(str(value)).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP))
 
 
 def _write_csv(path: Path, fields: list[str], rows: Iterable[dict]) -> int:
     path.parent.mkdir(parents=True, exist_ok=True)
     count = 0
-    with path.open("w", encoding="utf-8", newline="") as handle:
-        writer = csv.DictWriter(handle, fieldnames=fields, extrasaction="raise")
-        writer.writeheader()
-        for row in rows:
-            writer.writerow(row)
-            count += 1
-        handle.flush()
+    temporary = None
+    try:
+        with tempfile.NamedTemporaryFile("w", encoding="utf-8", newline="", dir=path.parent, prefix=path.name + ".", suffix=".tmp", delete=False) as handle:
+            temporary = Path(handle.name)
+            writer = csv.DictWriter(handle, fieldnames=fields, extrasaction="raise")
+            writer.writeheader()
+            for row in rows:
+                writer.writerow(row)
+                count += 1
+            handle.flush()
+        os.replace(temporary, path)
+    except Exception:
+        if temporary is not None:
+            temporary.unlink(missing_ok=True)
+        raise
     return count
 
 
@@ -60,11 +69,18 @@ def _sha256(path: Path) -> str:
 
 def _atomic_json(path: Path, payload: dict) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    with tempfile.NamedTemporaryFile("w", encoding="utf-8", dir=path.parent, delete=False, suffix=".tmp") as handle:
-        json.dump(payload, handle, indent=2, sort_keys=True)
-        handle.write("\n")
-        temporary = Path(handle.name)
-    temporary.replace(path)
+    temporary = None
+    try:
+        with tempfile.NamedTemporaryFile("w", encoding="utf-8", newline="", dir=path.parent, prefix=path.name + ".", delete=False, suffix=".tmp") as handle:
+            temporary = Path(handle.name)
+            json.dump(payload, handle, indent=2, sort_keys=True)
+            handle.write("\n")
+            handle.flush()
+        os.replace(temporary, path)
+    except Exception:
+        if temporary is not None:
+            temporary.unlink(missing_ok=True)
+        raise
 
 
 def generate_batch(

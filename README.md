@@ -149,10 +149,14 @@ py -3.12 -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install -r requirements-dev.txt
 python -m pytest -q
+python -m ruff check .
+python -m compileall -q src dashboard scripts airflow tests
 python scripts/validate_project.py
 ```
 
-GitHub Actions runs the unit suite, compiles Python source and validates Compose/dbt configuration on pushes and pull requests. The containerized Airflow run additionally exercises the PostgreSQL ingestion and dbt integration path.
+`requirements-dev.txt` installs the pinned pytest, PyYAML and Ruff tools. If pytest's default temporary-directory cleanup fails on Windows, use a repository-local directory with `python -m pytest -q --basetemp=.pytest-run`.
+
+GitHub Actions runs the unit suite, Ruff, Python compilation and Compose/dbt configuration validation on pushes and pull requests. The containerized Airflow run additionally exercises the PostgreSQL ingestion and dbt integration path.
 
 ## Useful operations
 

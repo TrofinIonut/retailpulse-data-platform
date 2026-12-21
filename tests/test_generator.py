@@ -4,8 +4,11 @@ import json
 from datetime import date
 from pathlib import Path
 
+import pytest
+
+from retailpulse import generator
 from retailpulse.generator import generate_batch
-from retailpulse.validation import validate_batch
+from retailpulse.validation import BatchValidationError, validate_batch
 
 
 def file_hash(path: Path) -> str:
@@ -50,3 +53,65 @@ def test_customer_and_product_reference_data_is_stable_across_daily_batches(tmp_
     second = generate_batch(date(2026, 12, 4), "daily_20261204", tmp_path / "second", days=1, order_count=15, customer_count=25, product_count=8)
     for filename in ["customers.csv", "products.csv"]:
         assert file_hash(first / filename) == file_hash(second / filename)
+
+
+def test_csv_write_failure_preserves_destination_and_cleans_temp(tmp_path, monkeypatch):
+    destination = tmp_path / "orders.csv"
+    destination.write_bytes(b"existing valid content\n")
+    original = destination.read_bytes()
+
+    class BrokenRows:
+        def __iter__(self):
+            yield {"id": "first"}
+            raise OSError("injected write failure")
+
+    with pytest.raises(OSError, match="injected"):
+        generator._write_csv(destination, ["id"], BrokenRows())
+
+    assert destination.read_bytes() == original
+    assert list(tmp_path.glob("orders.csv.*.tmp")) == []
+
+
+def test_manifest_write_failure_preserves_old_manifest_and_cleans_temp(tmp_path, monkeypatch):
+    path = tmp_path / "manifest.json"
+    path.write_bytes(b'{"previous": true}\n')
+    original = path.read_bytes()
+
+    def fail_dump(payload, handle, **kwargs):
+        handle.write("partial")
+        raise OSError("injected serialization failure")
+
+    monkeypatch.setattr(generator.json, "dump", fail_dump)
+    with pytest.raises(OSError, match="injected"):
+        generator._atomic_json(path, {"new": True})
+
+    assert path.read_bytes() == original
+    assert list(tmp_path.glob("manifest.json.*.tmp")) == []
+
+
+def test_inconsistent_csv_publication_is_rejected(tmp_path):
+    folder = generate_batch(date(2026, 12, 3), "interrupted", tmp_path, days=2, order_count=8, customer_count=4, product_count=3)
+    orders = folder / "orders.csv"
+    orders.write_bytes(orders.read_bytes() + b"incomplete row\n")
+    with pytest.raises(BatchValidationError, match="SHA-256 mismatch for orders.csv"):
+        validate_batch(folder)
+
+
+def test_generated_csv_headers_counts_and_manifest_checksums(tmp_path):
+    folder = generate_batch(date(2026, 12, 3), "contract", tmp_path, days=2, order_count=8, customer_count=4, product_count=3)
+    manifest = json.loads((folder / "manifest.json").read_text(encoding="utf-8"))
+    expected_headers = {
+        "customers.csv": generator.CUSTOMER_FIELDS,
+        "products.csv": generator.PRODUCT_FIELDS,
+        "orders.csv": generator.ORDER_FIELDS,
+        "order_items.csv": generator.ITEM_FIELDS,
+        "payments.csv": generator.PAYMENT_FIELDS,
+    }
+    for entry in manifest["files"]:
+        path = folder / entry["file"]
+        with path.open(encoding="utf-8", newline="") as handle:
+            reader = csv.DictReader(handle)
+            assert reader.fieldnames == expected_headers[entry["file"]]
+            assert sum(1 for _ in reader) == entry["rows"]
+        assert file_hash(path) == entry["sha256"]
+    assert validate_batch(folder).batch_id == "contract"

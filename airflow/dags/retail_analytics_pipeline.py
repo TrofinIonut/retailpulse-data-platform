@@ -66,24 +66,21 @@ def retail_analytics_pipeline():
         # scheduled runs create one new daily batch with 200 orders.
         bootstrap_id = f"bootstrap_{logical_date:%Y%m%d}"
         daily_id = f"daily_{logical_date:%Y%m%d}"
-        with closing(_warehouse_connection()) as conn:
-            with conn.cursor() as cursor:
-                cursor.execute(
-                    "SELECT batch_id FROM raw.batch_history WHERE batch_id IN (%s, %s)",
-                    (bootstrap_id, daily_id),
-                )
-                existing_batches = {row[0] for row in cursor.fetchall()}
-                cursor.execute("SELECT EXISTS (SELECT 1 FROM raw.batch_history)")
-                has_history = bool(cursor.fetchone()[0])
+        with closing(_warehouse_connection()) as conn, conn.cursor() as cursor:
+            cursor.execute(
+                "SELECT batch_id FROM raw.batch_history WHERE batch_id IN (%s, %s)",
+                (bootstrap_id, daily_id),
+            )
+            existing_batches = {row[0] for row in cursor.fetchall()}
+            cursor.execute("SELECT EXISTS (SELECT 1 FROM raw.batch_history)")
+            has_history = bool(cursor.fetchone()[0])
 
         # Preserve the same batch identity when an operator clears and reruns
         # an already-loaded DagRun. Otherwise choose bootstrap or daily based
         # on whether this warehouse already contains an earlier batch.
         if bootstrap_id in existing_batches:
             batch_id, days, order_count = bootstrap_id, 30, 5000
-        elif daily_id in existing_batches:
-            batch_id, days, order_count = daily_id, 1, 200
-        elif has_history:
+        elif daily_id in existing_batches or has_history:
             batch_id, days, order_count = daily_id, 1, 200
         else:
             batch_id, days, order_count = bootstrap_id, 30, 5000
