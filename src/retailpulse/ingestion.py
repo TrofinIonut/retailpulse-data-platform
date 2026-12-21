@@ -115,9 +115,8 @@ COPY_COLUMNS = {
 
 
 def ensure_raw_schema() -> None:
-    with warehouse_connection() as conn:
-        with conn.cursor() as cursor:
-            cursor.execute(RAW_DDL)
+    with warehouse_connection() as conn, conn.cursor() as cursor:
+        cursor.execute(RAW_DDL)
 
 
 def _copy_file(cursor, table_name: str, path: Path) -> int:

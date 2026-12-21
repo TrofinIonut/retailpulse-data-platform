@@ -8,7 +8,6 @@ from typing import Any
 
 import pandas as pd
 
-
 REQUIRED_DAILY_COLUMNS = {
     "order_date",
     "region",
@@ -64,8 +63,20 @@ def load_report_bundle(report_dir: str | Path) -> tuple[dict[str, Any], pd.DataF
     if not isinstance(report, dict):
         raise ReportValidationError("latest.json must contain a JSON object.")
 
-    report_version = int(report.get("report_version", 1))
-    summary_payload = report.get("all_time_summary", {})
+    report_version = report.get("report_version", 1)
+    if type(report_version) is not int:
+        raise ReportValidationError("latest.json field 'report_version' must be an integer.")
+    if report_version not in {1, 2}:
+        raise ReportValidationError(f"Unsupported report_version: {report_version}.")
+    for key in ("all_time_summary", "dataset_range", "customer_segments", "top_products"):
+        if key not in report or report[key] is None:
+            raise ReportValidationError(f"latest.json is missing required field '{key}'.")
+    if not isinstance(report.get("daily_sales"), list):
+        raise ReportValidationError("latest.json field 'daily_sales' must be a list.")
+
+    summary_payload = report["all_time_summary"]
+    if not isinstance(summary_payload, dict):
+        raise ReportValidationError("latest.json field 'all_time_summary' must be an object.")
     if report_version >= 2:
         missing_summary_counts = {"refunded_orders", "cancelled_orders"} - set(summary_payload)
         if missing_summary_counts:
@@ -74,9 +85,11 @@ def load_report_bundle(report_dir: str | Path) -> tuple[dict[str, Any], pd.DataF
                 + ", ".join(sorted(missing_summary_counts))
             )
 
-    for key in ("all_time_summary", "dataset_range", "customer_segments", "top_products"):
-        if key not in report:
-            raise ReportValidationError(f"latest.json is missing required field '{key}'.")
+    if not isinstance(report["dataset_range"], dict):
+        raise ReportValidationError("latest.json field 'dataset_range' must be an object.")
+    for key in ("customer_segments", "top_products"):
+        if not isinstance(report[key], list):
+            raise ReportValidationError(f"latest.json field '{key}' must be a list.")
 
     try:
         daily = pd.read_csv(csv_path)
@@ -95,9 +108,7 @@ def load_report_bundle(report_dir: str | Path) -> tuple[dict[str, Any], pd.DataF
                 "Report version 2 CSV is missing status columns: " + ", ".join(missing_status_columns)
             )
 
-    daily_payload = report.get("daily_sales")
-    if not isinstance(daily_payload, list):
-        raise ReportValidationError("latest.json field 'daily_sales' must be a list.")
+    daily_payload = report["daily_sales"]
     if len(daily_payload) != len(daily):
         raise ReportValidationError(
             f"Report files are out of sync: latest.json has {len(daily_payload)} daily rows, "

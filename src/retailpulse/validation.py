@@ -10,7 +10,13 @@ from datetime import date, datetime
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
 
-from retailpulse.generator import CUSTOMER_FIELDS, ITEM_FIELDS, ORDER_FIELDS, PAYMENT_FIELDS, PRODUCT_FIELDS
+from retailpulse.generator import (
+    CUSTOMER_FIELDS,
+    ITEM_FIELDS,
+    ORDER_FIELDS,
+    PAYMENT_FIELDS,
+    PRODUCT_FIELDS,
+)
 
 EXPECTED_FIELDS = {
     "customers.csv": CUSTOMER_FIELDS,
@@ -184,7 +190,7 @@ def validate_batch(batch_dir: Path) -> ValidatedBatch:
         discount = _decimal(row["discount_pct"], "discount_pct", row_number)
         if quantity < 1 or unit_price <= 0 or discount < 0 or discount > Decimal("0.80"):
             raise BatchValidationError(f"Invalid quantity, unit_price or discount_pct at row {row_number}")
-        order_totals[row["order_id"]] += (unit_price * quantity * (Decimal("1") - discount)).quantize(Decimal("0.01"))
+        order_totals[row["order_id"]] += (unit_price * quantity * (Decimal(1) - discount)).quantize(Decimal("0.01"))
         item_counts[row["order_id"]] += 1
 
     if any(count == 0 for count in item_counts.values()):

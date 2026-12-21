@@ -1,7 +1,7 @@
 """Validate key project configuration files without requiring Docker."""
 
-from pathlib import Path
 import sys
+from pathlib import Path
 
 import yaml
 
